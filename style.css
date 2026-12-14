@@ -603,43 +603,47 @@ display: inline-block
 .md-carousal::-webkit-scrollbar {
     display: none; /* Remove scrollbar at the bottom */
 }
-.md-slide-containers {
+.md-slide-containers,
+.md-slide-containersB {
+    position: relative;
     perspective: 1000px;
     flex: 0 0 auto;
     display: flex;
     align-items: flex-start;
 }
 
-.md-slide-containersB {
-    perspective: 1000px;
-    flex: 0 0 auto;
-    display: flex;
-    align-items: flex-start;
+.md-slides, .md-slides2, .md-slidesB, .md-slidesB2 {
+    transition: transform 0.75s ease-in;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
 }
+
 .md-slides, .md-slides2 {
-    width: fit-content;
-    height: auto;
     position: relative;
     margin-bottom: clamp(0.25rem, 1rem, 2rem);
-    transition: transform 0.75s ease-in;
-    transforme-style: preserve-3d;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
 }
+
 .md-slidesB, .md-slidesB2 {
     position: absolute;
-    inset: 0;
-    transition: transform 0.75s ease-in;
-    transform-style: preserve-3d;
-    /* transform: rotateY(180deg); */
-    /* backface-visibility: hidden;
-    -webkit-backface-visibility: hidden; */
+    inset: 0 0 auto;
+    transform: rotateY(-180deg);
+}
+
+.is-flipped > :is(.md-slides, .md-slides2) {
+    transform: rotateY(180deg);
+}
+
+.is-flipped > :is(.md-slidesB, .md-slidesB2) {
+    transform: rotateY(0deg);
 }
 
 .md-imgs {
+    display: block;
     position: relative;
     width: 20vw;
     height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
     margin: 0;
     border-radius: 25px;
     -webkit-box-reflect: below 1rem 
@@ -649,6 +653,11 @@ display: inline-block
         rgba(255,255,255,0) 25%,
         rgba(255,255,255,0) 100%
         );
+}
+
+.md-imgs-portrait {
+    object-fit: contain;
+    background: #111820;
 }
 
 .md-slide1::after, .md-slide2::after, .md-slide3::after, .md-slide4::after {
@@ -839,41 +848,11 @@ display: inline-block
 }
 
 
-.work-top {
+.work-top, .work-bottom {
     color: white;
     font-weight: 250;
     font-style: light;
     display: inline-block;
-}
-@keyframes scrollWorkTop2 {
-    0% {
-        transform: translateX(0);
-    }
-    100% {
-        transform: translateX(calc(-1 * var(--loop-shift, 50%)));
-    }
-}
-.work-bottom {
-    color: white;
-    font-weight: 250;
-    font-style: light;
-    display: inline-block;
-}
-@keyframes scrollTopBottom {
-    0% {
-        transform: translateX(calc(-1 * var(--loop-shift, 50%)));
-    }
-    100% {
-        transform: translateX(0);
-    }
-}
-
-.marquee-track-work-top {
-    animation: scrollWorkTop2 600s linear infinite;
-}
-
-.marquee-track-work-bottom {
-    animation: scrollTopBottom 600s linear infinite;
 }
 
 .project1-container {
@@ -956,6 +935,7 @@ iframe {
 .landing-page-container.is-active .home-pic-container,
 .section2-grid.is-active .marquee-track,
 .section2-grid.is-active .carousel-track,
+.apps-section.is-active .marquee-track,
 .section3-grid.is-active .marquee-track,
 .my-work-grid.is-active .marquee-track,
 .my-work-grid.is-active .iframe-container::after,
@@ -973,6 +953,7 @@ iframe {
     .marquee-track,
     .nb-tools,
     .carousel-track,
+    .md-slides, .md-slides2, .md-slidesB, .md-slidesB2,
     .iframe-container::after,
     .iframe-container::before,
     .iframe-containerB::after,
