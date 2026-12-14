@@ -110,6 +110,29 @@ const CAROUSEL_DATA = {
     ]
 };
 
+const APP_CAROUSEL_IMAGES = {
+    "music-forward": [
+        [["enoch-mixer", "Enoch for Mac showing the live mixer"],
+            ["enoch-score", "Enoch for Mac showing an orchestral score"]],
+        [["enoch-midi-keyboard", "Enoch for Mac showing MIDI recording"],
+            ["enoch-parts", "Enoch for Mac showing separate instrument parts"]],
+        [["enoch-external-instruments", "Enoch for Mac showing external instruments"],
+            ["enoch-movie", "Enoch for Mac showing a video alongside the score"]],
+        [["enoch-rewrite", "Enoch for Mac showing rhythmic notation tools"],
+            ["enoch-beam-groups", "Enoch for Mac showing beam grouping"]]
+    ],
+    "music-backward": [
+        [["lifetrack-mac-wifi", "LifeTrack for Mac showing Wi-Fi traffic by app"],
+            ["lifetrack-ipad-monitoring", "LifeTrack for iPad showing CPU and memory usage"]],
+        [["lifetrack-ipad-speed-test", "LifeTrack for iPad showing network speed test results"],
+            ["lifetrack-mac-speed-test", "LifeTrack for Mac showing a network speed test"]],
+        [["lifetrack-mac-calendar", "LifeTrack for Mac showing calendar and focus planning"],
+            ["lifetrack-ipad-pomodoro", "LifeTrack for iPad showing the Pomodoro timer"]],
+        [["lifetrack-mac-wifi-history", "LifeTrack for Mac showing Wi-Fi history"],
+            ["lifetrack-dashboard", "LifeTrack for Mac showing CPU and memory charts"]]
+    ]
+};
+
 function createImage({ src, alt, className = "md-imgs" }) {
     const image = document.createElement("img");
     image.loading = "lazy";
@@ -147,17 +170,34 @@ function createCarouselGroup(slides) {
 function buildCarousels() {
     document.querySelectorAll(".generated-carousel").forEach((carousel) => {
         const key = carousel.dataset.carousel;
-        const slides = CAROUSEL_DATA[key];
+        const showSlides = CAROUSEL_DATA[key];
         const loopGroups = Math.max(
             Number.parseInt(carousel.dataset.loopGroups || "2", 10),
             2
         );
 
-        if (!slides) {
+        if (!showSlides) {
             return;
         }
 
-        const directionClass = key.endsWith("backward")
+        const isBackward = key.endsWith("backward");
+        const slides = showSlides.flatMap((show, index) => {
+            const [frontImage, backImage] = APP_CAROUSEL_IMAGES[key][index].map(([name, alt]) => ({
+                src: `./assets/apps/${name}.webp`,
+                alt,
+                className: name.startsWith("lifetrack-ipad-") ? "md-imgs md-imgs-portrait" : "md-imgs"
+            }));
+
+            return [show, {
+                containerClass: isBackward ? "md-slide-containersB" : "md-slide-containers",
+                frontClass: isBackward ? "md-slidesB2" : "md-slidesB",
+                backClass: isBackward ? "md-slides2" : "md-slides",
+                frontImage,
+                backImage
+            }];
+        });
+
+        const directionClass = isBackward
             ? "carousel-track-backward"
             : "carousel-track-forward";
         const track = document.createElement("div");
@@ -244,8 +284,8 @@ document.addEventListener("DOMContentLoaded", () => {
     buildMarquees();
     buildCarousels();
 
-    const sections = document.querySelectorAll(".landing-page-container, .deferred-section");
-    const slides = document.querySelectorAll(".md-slides, .md-slidesB, .md-slides2, .md-slidesB2");
+    const sections = document.querySelectorAll(".landing-page-container, .deferred-section, .apps-section");
+    const slides = document.querySelectorAll(".md-slide-containers, .md-slide-containersB");
 
     if (!mainContainer || !upArrow || !downArrow) {
         return;
@@ -271,9 +311,9 @@ document.addEventListener("DOMContentLoaded", () => {
             (entries) => {
                 entries.forEach((entry) => {
                     if (entry.intersectionRatio >= 0.99) {
-                        entry.target.style.transform = "rotateY(180deg)";
+                        entry.target.classList.add("is-flipped");
                     } else if (!entry.isIntersecting) {
-                        entry.target.style.transform = "";
+                        entry.target.classList.remove("is-flipped");
                     }
                 });
             },
